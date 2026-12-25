@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Surat untuk 2026</title>
+<meta name="claude:search" content="Template video recap tahunan 9:16 berdurasi 53 detik. Amplop terbuka dengan tulisan tangan beranimasi, lalu 8 foto muncul seperti surat dengan keterangan berfont Sacramento. Teks dan foto bisa diedit, hasilnya bisa disimpan sebagai video.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sacramento&family=Karla:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e9eef6;--ink:#1f2a44;--box:#fff;--acc:#a8324a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141b2c;--ink:#e9eef6;--box:#212b43;--acc:#f08ca0}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141b2c;--ink:#e9eef6;--box:#212b43;--acc:#f08ca0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px Karla,system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:16px}
+h1{font:400 44px Sacramento,cursive;margin:0 0 8px}
+canvas{width:100%;border-radius:12px;display:block}
+button{font:700 15px Karla,sans-serif;padding:11px 16px;border:0;border-radius:8px;background:var(--acc);color:var(--bg);margin:10px 6px 0 0}
+button:disabled{opacity:.5}
+label{display:block;margin-top:14px;font-weight:700}
+input{box-sizing:border-box;width:100%;margin-top:6px;padding:9px;border:1px solid #8892a8;border-radius:8px;background:var(--box);color:var(--ink);font:inherit}
+input.s{font:22px Sacramento,cursive}
+</style>
+</head>
+<body>
+<main>
+<h1>Surat untuk 2026</h1>
+<canvas id="c" width="720" height="1280"></canvas>
+<button id="play">Putar</button><button id="rec">Rekam video (53 dtk)</button><button id="save" hidden>Simpan video</button>
+<p id="msg" role="status"></p>
+<label>Tulisan di amplop<input class="s" id="t0" value="Untuk 2026"></label>
+<label>Tulisan kedua<input class="s" id="t1" value="terima kasih sudah bertumbuh"></label>
+<label>Penutup<input class="s" id="t2" value="sampai jumpa di 2027"></label>
+<div id="slots"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d'),W=720,H=1280,imgs=[];
+const def=['awal yang baru','belajar hal baru','karya pertamaku','hari yang cerah','pelan tapi pasti','momen favorit','berani mencoba','siap melangkah'];
+def.forEach((d,i)=>$('slots').insertAdjacentHTML('beforeend',`<label>Foto ${i+1}<input type="file" accept="image/*" id="f${i}"><input class="s" id="k${i}" value="${d}" maxlength="40" aria-label="Keterangan foto ${i+1}"></label>`));
+document.querySelectorAll('input:not([type=file])').forEach(e=>{
+ try{const v=localStorage.getItem(e.id);if(v!==null)e.value=v}catch(_){}
+ e.oninput=()=>{try{localStorage.setItem(e.id,e.value)}catch(_){};if(!run)draw(3.5)}});
+def.forEach((_,i)=>$('f'+i).onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{imgs[i]=im;if(!run)draw(5+i*5.5+3)};im.src=URL.createObjectURL(f)});
+const cl=v=>Math.max(0,Math.min(1,v)),ease=v=>1-Math.pow(1-cl(v),3);
+function script(text,cx,y,size,p,color){
+ x.save();x.font=size+'px Sacramento,cursive';
+ let w=x.measureText(text).width;if(w>600){size*=600/w;x.font=size+'px Sacramento,cursive';w=600}
+ x.beginPath();x.rect(cx-w/2-20,y-size,(w+40)*cl(p),size*1.6);x.clip();
+ x.fillStyle=color;x.textAlign='center';x.fillText(text,cx,y);x.restore()}
+function poly(pts,fill){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle='#c9b99a';x.lineWidth=2;x.stroke()}
+function envelope(y,open){
+ const l=70,r=650,b=y+400,m=y+210;
+ poly([[l,y],[r,y],[r,b],[l,b]],'#d9c8a6');
+ if(open>0)poly([[l,y],[360,y-220*open],[r,y]],'#e6d8ba')}
+function front(y){
+ const l=70,r=650,b=y+400,m=y+210;
+ poly([[l,y],[360,m],[l,b]],'#efe4cb');poly([[r,y],[360,m],[r,b]],'#efe4cb');poly([[l,b],[360,y+180],[r,b]],'#f6ecd6')}
+function photo(i,cx,cy,s,rot){
+ x.save();x.translate(cx,cy);x.rotate(rot);x.scale(s,s);
+ x.shadowColor='#0006';x.shadowBlur=30;x.fillStyle='#fffdf8';x.fillRect(-300,-430,600,860);x.shadowColor='transparent';
+ const im=imgs[i];
+ if(im){const k=Math.max(552/im.width,670/im.height),sw=552/k,sh=670/k;x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,-276,-406,552,670)}
+ else{x.fillStyle='#b9c6dc';x.fillRect(-276,-406,552,670);x.fillStyle='#1f2a44';x.font='36px Karla,sans-serif';x.textAlign='center';x.fillText('Foto '+(i+1),0,-70)}
+ x.restore()}
+function draw(t){
+ x.fillStyle='#1f2a44';x.fillRect(0,0,W,H);
+ if(t<5){
+  const o=ease((t-3)/1.2),y=620;
+  envelope(y,o);
+  if(o>0)photo(0,360,y+180-ease((t-3.8)/1.2)*420,.55,0);
+  front(y);
+  if(o<=0)poly([[70,y],[360,y+230],[650,y]],'#e6d8ba');
+  script($('t0').value,360,330,120,(t-.3)/1.8,'#fff6e4');
+  script($('t1').value,360,440,62,(t-1.8)/1.4,'#f0a9b8');
+ }else if(t<49){
+  const i=Math.floor((t-5)/5.5),u=t-5-i*5.5,p=ease(u/.9);
+  envelope(1050,1);
+  if(i>0)photo(i-1,360,570,.94,-.06);
+  const cy=1350-780*p;
+  photo(i,360,cy,.55+.45*p,(i%2?.035:-.035)*p);
+  front(1050);
+  if(u>.9){photo(i,360,570,1,i%2?.035:-.035);
+   x.save();x.translate(360,570);x.rotate(i%2?.035:-.035);
+   script($('k'+i).value,0,365,76,(u-1)/1.6,'#1f2a44');x.restore()}
+ }else{
+  const p=ease((t-49)/1.5);
+  for(let i=0;i<8;i++)photo(i,200+(i%2)*320,190+Math.floor(i/2)*250,.27*p,(i%2?.08:-.08));
+  script($('t2').value,360,1190,100,(t-50)/1.8,'#fff6e4');
+ }}
+let run=0,blob=null,dl=null;
+function play(done){
+ const me=++run,start=performance.now();
+ (function f(){if(me!==run)return;const t=(performance.now()-start)/1000;draw(Math.min(t,52.99));
+  if(t<53)requestAnimationFrame(f);else{run=0;done&&done()}})()}
+$('play').onclick=()=>play();
+$('rec').onclick=()=>{
+ if(!window.MediaRecorder||!c.captureStream){$('msg').textContent='Perekaman tidak didukung di sini. Tekan Putar lalu pakai rekam layar HP.';return}
+ const type=['video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ const mr=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:5e6}),parts=[];
+ mr.ondataavailable=e=>parts.push(e.data);
+ mr.onstop=()=>{blob=new Blob(parts,{type});$('rec').disabled=$('play').disabled=false;
+  $('save').hidden=!dl;$('msg').textContent=dl?'Video siap disimpan.':'Penyimpanan tidak tersedia di sini. Pakai rekam layar HP.'};
+ $('rec').disabled=$('play').disabled=true;$('save').hidden=true;
+ $('msg').textContent='Merekam 53 detik. Biarkan halaman ini tetap terbuka.';
+ mr.start();play(()=>mr.stop())};
+$('save').onclick=async()=>{
+ try{await dl.save({filename:'surat-untuk-2026.'+(blob.type.includes('mp4')?'mp4':'webm'),data:blob})}
+ catch(_){$('msg').textContent='Video belum tersimpan. Coba lagi atau pakai rekam layar.'}};
+if(window.claude)window.claude.use('downloads').then(d=>dl=d);
+else dl={save:({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}};
+document.fonts.load('80px Sacramento').finally(()=>{if(!run)draw(3.5)});
+draw(3.5);
+</script>
+</body>
+</html>
